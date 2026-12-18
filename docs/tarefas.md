@@ -283,6 +283,32 @@ O responsável observou o aviso NG0913 para `mares.svg`. O `BookCard` passou a a
 
 **Pendências da validação final.** Medir quantitativamente o LCP e concluir as verificações complementares ainda não realizadas. Os resultados observados não comprovam a eliminação do aviso em todos os cenários nem uma melhoria do LCP.
 
+## Etapa 6.4 — Qualidade do código e testes (18/12/2026)
+
+**Etapa 6.4 encerrada com ressalva de acessibilidade.** Os apontamentos A10, A11 e A12 foram concluídos no escopo autorizado na branch `feat/qualidade`.
+
+- **6.4.1 — A10.** Home, Catálogo e Detalhes usam `BookService.getCategoryName()`. Categorias desconhecidas, vazias ou indefinidas retornam texto vazio. O `BookCard` continua recebendo o nome para apresentação.
+- **6.4.2 — A11.** Organizados imports e controles do catálogo, reaproveitada a preparação de testes da Home e do catálogo e removida somente a regra SCSS `.eyebrow span` sem uso no catálogo.
+- **6.4.3 — A10 e A12.** Testes dinâmicos conferem identificadores únicos, nomes preenchidos e a associação de cada livro a uma categoria existente. Categorias sem livros são permitidas. Testado o comportamento de consultas desconhecidas e a ordem dos resultados com espaços em branco.
+- **6.4.4 — A12.** Testadas categorias dos destaques e cards, pesquisa sem acentos, seleção exclusiva e retorno a “Todas”, contador acessível, foco ao mudar o fragmento e cliques com modificadores. Dados simulados isolados verificam categoria desconhecida e a remoção e recuperação de ações nos detalhes e no leitor ao mudar de livro.
+- **6.4.5 — Validação.** `CI=true bash scripts/validate.sh` aprovado localmente. Os 72 testes automatizados em 9 arquivos passaram sem falhas, incluindo os 58 anteriores preservados e 14 novos. Aplicação e testes passaram no TypeScript com `--noEmit --noUnusedLocals --noUnusedParameters`. `git diff --check` aprovado.
+
+| Bundle bruto | Etapa 6.3 após A06 | Etapa 6.4 |
+| --- | ---: | ---: |
+| Inicial | 274,99 kB | 274,99 kB |
+| Home | 5,47 kB | 5,38 kB |
+| Catálogo | 7,82 kB | 7,70 kB |
+| Detalhes | 4,71 kB | 4,69 kB |
+| Leitor | 3,87 kB | 3,87 kB |
+
+A transferência inicial estimada passou de 76,72 para 76,74 kB. A comparação com o build anterior confirmou as 14 rotas pré-renderizadas, os títulos e o DOM da aplicação (elementos, atributos sem marcadores internos do Angular e texto com espaços normalizados). Permaneceram as três primeiras capas do catálogo com `eager`, as seguintes e os destaques com `lazy`, os 12 downloads, as seis aberturas em nova aba e `#view=FitH` apenas nos seis iframes. Os 13 assets (31.842 bytes) mantiveram seus hashes SHA-256 e foram comparados byte a byte com o build.
+
+**Validação manual.** O responsável pelo projeto aprovou 24 dos 25 itens previstos. Não foram observados novos erros no console durante a validação.
+
+- [ ] **Etapa 6.7 — Item 14.** Verificar com leitor de tela os anúncios do contador do catálogo para zero, um e vários resultados. Esse foi o único item da validação manual da Etapa 6.4 que não foi realizado.
+
+**Pendências anteriores mantidas.** Permanecem em aberto as medições de desempenho, incluindo o LCP, as verificações complementares da Etapa 6.3, a avaliação integral da acessibilidade dos PDFs e a execução do pipeline remoto.
+
 ---
 
 # Futuro — Backend

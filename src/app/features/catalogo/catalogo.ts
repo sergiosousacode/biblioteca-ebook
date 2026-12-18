@@ -12,16 +12,12 @@ import { CategoryFilter } from '../../shared/components/category-filter/category
   styleUrl: './catalogo.scss',
 })
 export class Catalogo {
-  private readonly bookService = inject(BookService);
+  protected readonly bookService = inject(BookService);
   protected readonly eagerCoverLimit = 3;
   protected readonly categories = this.bookService.categories;
   protected readonly query = signal('');
   protected readonly category = signal('');
   protected readonly books = computed(() => this.bookService.filterBooks(this.query(), this.category()));
-
-  protected categoryName(id: string): string {
-    return this.categories.find(category => category.id === id)?.name ?? '';
-  }
 
   protected clearFilters(): void {
     this.query.set('');

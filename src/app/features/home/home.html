@@ -20,7 +20,7 @@
     </div>
     <div class="book-grid">
       @for (book of featuredBooks; track book.id) {
-        <app-book-card [book]="book" [categoryName]="categoryName(book.categoryId)" />
+        <app-book-card [book]="book" [categoryName]="bookService.getCategoryName(book.categoryId)" />
       }
     </div>
   </section>

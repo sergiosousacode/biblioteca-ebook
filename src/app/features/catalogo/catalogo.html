@@ -7,25 +7,31 @@
       </div>
       <p>Histórias para todos os seus momentos.</p>
     </div>
-    <div class="tools"><app-search-input #search [value]="query()" (valueChange)="query.set($event)" /><app-category-filter
-        [categories]="categories" [selected]="category()" (selectedChange)="category.set($event)" /></div>
-    <p class="result-count" role="status" aria-live="polite" aria-atomic="true">{{ books().length }} {{ books().length
-      === 1 ? 'livro encontrado' : 'livros encontrados' }}</p>
+    <div class="tools">
+      <app-search-input #search [value]="query()" (valueChange)="query.set($event)" />
+      <app-category-filter
+        [categories]="categories"
+        [selected]="category()"
+        (selectedChange)="category.set($event)" />
+    </div>
+    <p class="result-count" role="status" aria-live="polite" aria-atomic="true">{{ books().length }} {{
+      books().length === 1 ? 'livro encontrado' : 'livros encontrados'
+    }}</p>
     <div class="book-grid">
       @for (book of books(); track book.id) {
         <app-book-card
           [headingLevel]="2"
           [book]="book"
-          [categoryName]="categoryName(book.categoryId)"
+          [categoryName]="bookService.getCategoryName(book.categoryId)"
           [imageLoading]="$index < eagerCoverLimit ? 'eager' : 'lazy'" />
       }
     </div>
     @if (books().length === 0) {
-    <div class="empty">
-      <h2>Nenhum livro encontrado</h2>
-      <p>Tente outro título, autor ou categoria.</p><button type="button" (click)="clearFilters(); search.focus()">Limpar pesquisa e
-        filtros</button>
-    </div>
+      <div class="empty">
+        <h2>Nenhum livro encontrado</h2>
+        <p>Tente outro título, autor ou categoria.</p>
+        <button type="button" (click)="clearFilters(); search.focus()">Limpar pesquisa e filtros</button>
+      </div>
     }
     <p class="sample-note">Uma primeira seleção para imaginar novas leituras. Livros e autores deste catálogo são
       fictícios.</p>

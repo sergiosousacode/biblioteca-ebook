@@ -18,6 +18,6 @@ export class Livro {
   protected readonly book = computed(() => this.bookService.getBookById(this.params().get('id') ?? ''));
   protected readonly pdfUrl = computed(() => this.bookService.getPdfUrl(this.book()));
   protected readonly categoryName = computed(() =>
-    this.bookService.categories.find(category => category.id === this.book()?.categoryId)?.name ?? '',
+    this.bookService.getCategoryName(this.book()?.categoryId),
   );
 }

@@ -19,8 +19,29 @@ describe('BookService', () => {
     }
   });
 
+  it('resolves every category name and leaves unknown categories blank', () => {
+    for (const category of service.categories) {
+      expect(service.getCategoryName(category.id)).toBe(category.name);
+    }
+    for (const id of [undefined, '', 'inexistente']) {
+      expect(service.getCategoryName(id)).toBe('');
+    }
+  });
+
+  it('returns no books for an unknown category', () => {
+    expect(service.filterBooks('', 'inexistente')).toEqual([]);
+  });
+
+  it('preserves catalog order for whitespace-only queries with and without a category', () => {
+    for (const category of service.categories) {
+      const expected = service.books.filter(book => book.categoryId === category.id);
+      expect(service.filterBooks(' \t\n ', category.id)).toEqual(expected);
+    }
+    expect(service.filterBooks(' \t\n ', '')).toEqual(service.books);
+  });
+
   it('returns the whole catalog without filters', () => {
-    expect(service.filterBooks('', '')).toHaveLength(6);
+    expect(service.filterBooks('', '')).toEqual(service.books);
   });
 
   it('normalizes accents, case and surrounding whitespace in titles', () => {
@@ -37,7 +58,9 @@ describe('BookService', () => {
   });
 
   it('returns no matches without changing the catalog', () => {
+    const original = [...service.books];
     expect(service.filterBooks('inexistente', '')).toEqual([]);
-    expect(service.filterBooks('', '')).toHaveLength(6);
+    expect(service.books).toEqual(original);
+    expect(service.filterBooks('', '')).toEqual(original);
   });
 });

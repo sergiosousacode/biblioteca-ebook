@@ -29,6 +29,42 @@ describe('Livro', () => {
     expect(element.querySelector('.back-link')?.getAttribute('href')).toBe('/catalogo');
   });
 
+  it('keeps book details available with a blank label for an unknown category', async () => {
+    const service = TestBed.inject(BookService);
+    const book = { ...service.books[0], categoryId: 'inexistente' };
+    vi.spyOn(service, 'getBookById').mockReturnValue(book);
+    const harness = await RouterTestingHarness.create('/livro/' + book.id);
+    const root = harness.routeNativeElement!;
+    expect(root.querySelector('.category')?.textContent).toBe('');
+    expect(root.querySelector('h1')?.textContent).toBe(book.title);
+    expect(root.querySelector('.author')?.textContent).toBe(book.author);
+    expect(root.querySelector('.download')?.getAttribute('href')).toBe(book.pdfUrl);
+  });
+
+  it('removes unsafe PDF actions on navigation and restores only the current links', async () => {
+    const service = TestBed.inject(BookService);
+    const [first, last] = service.books;
+    const invalid = { ...first, id: 'indisponivel', pdfUrl: 'https://example.org/test.pdf' };
+    const lookup = service.getBookById.bind(service);
+    vi.spyOn(service, 'getBookById').mockImplementation(id => id === invalid.id ? invalid : lookup(id));
+
+    const harness = await RouterTestingHarness.create('/livro/' + first.id);
+    const root = harness.routeNativeElement!;
+    expect(root.querySelector('.read-link')?.getAttribute('href')).toBe('/ler/' + first.id);
+    expect(root.querySelector('.download')?.getAttribute('href')).toBe(first.pdfUrl);
+
+    await harness.navigateByUrl('/livro/' + invalid.id, Livro);
+    expect(root.querySelector('.actions a, a[download], a[href^="/ler/"]')).toBeNull();
+    expect(root.querySelectorAll('button:disabled[aria-describedby="pdf-availability"]')).toHaveLength(2);
+    expect(root.querySelector('#pdf-availability')?.textContent).toContain('PDF indisponível');
+
+    await harness.navigateByUrl('/livro/' + last.id, Livro);
+    expect(root.querySelector('#pdf-availability')).toBeNull();
+    expect(Array.from(root.querySelectorAll('.actions a'), a => a.getAttribute('href')))
+      .toEqual(['/ler/' + last.id, last.pdfUrl]);
+    expect(root.querySelector('.download')?.getAttribute('download')).toBe(last.id + '.pdf');
+  });
+
   it('disables PDF actions for a book without a file', async () => {
     const service = TestBed.inject(BookService);
     const book = service.books[0]!;

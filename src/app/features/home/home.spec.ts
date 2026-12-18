@@ -4,8 +4,25 @@ import { BookService } from '../../core/services/book.service';
 import { Home } from './home';
 
 describe('Home', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [Home], providers: [provideRouter([])] });
+  });
+
+  it('shows the matching category on each of the three featured cards', async () => {
+    const service = TestBed.inject(BookService);
+    const fixture = TestBed.createComponent(Home);
+    await fixture.whenStable();
+    const cards = (fixture.nativeElement as HTMLElement).querySelectorAll('#destaques app-book-card');
+    expect(cards).toHaveLength(3);
+    cards.forEach((card, index) => {
+      const book = service.featuredBooks[index];
+      const category = service.categories.find(item => item.id === book.categoryId)!;
+      expect(card.querySelector('h3')?.textContent).toBe(book.title);
+      expect(card.querySelector('.category')?.textContent).toBe(category.name);
+    });
+  });
+
   it('renders the hero, featured selection and catalog link', async () => {
-    await TestBed.configureTestingModule({ imports: [Home], providers: [provideRouter([])] }).compileComponents();
     const fixture = TestBed.createComponent(Home);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
@@ -20,7 +37,6 @@ describe('Home', () => {
   });
 
   it('uses decorative catalog covers in the hero without lazy loading', async () => {
-    await TestBed.configureTestingModule({ imports: [Home], providers: [provideRouter([])] }).compileComponents();
     const fixture = TestBed.createComponent(Home);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
@@ -37,7 +53,6 @@ describe('Home', () => {
   });
 
   it('keeps featured card covers lazy', async () => {
-    TestBed.configureTestingModule({ imports: [Home], providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(Home);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;

@@ -59,6 +59,34 @@ describe('Leitor', () => {
     }
   });
 
+  it('clears all PDF actions when a file is unavailable and recovers on the next book', async () => {
+    const service = TestBed.inject(BookService);
+    const [first, last] = service.books;
+    const unavailable = { ...first, id: 'sem-pdf', pdfUrl: null };
+    const lookup = service.getBookById.bind(service);
+    vi.spyOn(service, 'getBookById').mockImplementation(id =>
+      id === unavailable.id ? unavailable : lookup(id),
+    );
+
+    const harness = await RouterTestingHarness.create('/ler/' + first.id);
+    const root = harness.routeNativeElement!;
+    expect(root.querySelector('iframe')?.getAttribute('src')).toBe(first.pdfUrl + '#view=FitH');
+    expect(root.querySelectorAll('.actions a')).toHaveLength(2);
+
+    await harness.navigateByUrl('/ler/' + unavailable.id, Leitor);
+    expect(root.querySelector('.unavailable h2')?.textContent).toBe('PDF indisponível');
+    expect(root.querySelector('iframe, .actions a, a[download], a[target="_blank"]')).toBeNull();
+    expect(root.querySelector('.back-link')?.getAttribute('href')).toBe('/livro/' + unavailable.id);
+
+    await harness.navigateByUrl('/ler/' + last.id, Leitor);
+    expect(root.querySelector('.unavailable')).toBeNull();
+    expect(root.querySelector('iframe')?.getAttribute('src')).toBe(last.pdfUrl + '#view=FitH');
+    expect(root.querySelectorAll('.actions a')).toHaveLength(2);
+    expect(root.querySelector('.download')?.getAttribute('href')).toBe(last.pdfUrl);
+    expect(root.querySelector('.download')?.getAttribute('download')).toBe(last.id + '.pdf');
+    expect(root.querySelector('.open-pdf')?.getAttribute('href')).toBe(last.pdfUrl);
+  });
+
   it('replaces the PDF when the ID changes and clears it for an invalid ID', async () => {
     const harness = await RouterTestingHarness.create();
     const first = await harness.navigateByUrl('/ler/versos-do-amanhecer', Leitor);
@@ -70,6 +98,7 @@ describe('Leitor', () => {
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Livro não encontrado');
     expect(harness.routeNativeElement?.querySelector('iframe')).toBeNull();
     expect(harness.routeNativeElement?.querySelector('.download')).toBeNull();
+    expect(harness.routeNativeElement?.querySelector('.open-pdf, a[target="_blank"]')).toBeNull();
     await harness.navigateByUrl('/ler/causos-do-sertao', Leitor);
     expect(harness.routeNativeElement?.querySelector('iframe')?.getAttribute('src')).toBe('/ebooks/causos-do-sertao.pdf#view=FitH');
   });
@@ -79,6 +108,7 @@ describe('Leitor', () => {
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Livro não encontrado');
     expect(harness.routeNativeElement?.querySelector('.back-link')?.getAttribute('href')).toBe('/catalogo');
     expect(harness.routeNativeElement?.querySelector('iframe')).toBeNull();
+    expect(harness.routeNativeElement?.querySelector('a[download], a[target="_blank"]')).toBeNull();
   });
 
   it.each([null, 'https://example.com/book.pdf', '/ebooks/casa-das-mares.pdf#view=FitH'])('shows an unavailable state for PDF URL %s', async pdfUrl => {
@@ -89,6 +119,7 @@ describe('Leitor', () => {
     expect(harness.routeNativeElement?.querySelector('h2')?.textContent).toBe('PDF indisponível');
     expect(harness.routeNativeElement?.querySelector('iframe')).toBeNull();
     expect(harness.routeNativeElement?.querySelector('.download')).toBeNull();
+    expect(harness.routeNativeElement?.querySelector('.open-pdf, a[target="_blank"]')).toBeNull();
     expect(harness.routeNativeElement?.querySelector('.back-link')?.getAttribute('href')).toBe('/livro/' + book.id);
   });
 });

@@ -12,6 +12,10 @@ export class BookService {
     return this.books.find(book => book.id === id);
   }
 
+  getCategoryName(categoryId: string | undefined): string {
+    return this.categories.find(category => category.id === categoryId)?.name ?? '';
+  }
+
   getPdfUrl(book: Book | undefined): string | null {
     const url = book?.pdfUrl;
     return url && /^\/ebooks\/[a-z0-9-]+\.pdf$/.test(url) ? url : null;

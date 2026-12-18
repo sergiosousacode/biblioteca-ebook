@@ -1,7 +1,6 @@
 :host { display: block; }
 main { overflow-wrap: anywhere; max-width: 1200px; margin: auto; padding: 0 2rem; }
 .eyebrow { font-size: .65rem; font-weight: 750; letter-spacing: .16em; color: var(--green); margin: 0 0 1rem; }
-.eyebrow span { margin-right: .4rem; }
 .catalog-heading { display: flex; justify-content: space-between; gap: 1rem; align-items: end; }
 .catalog-heading > p { color: var(--muted); font-size: .85rem; }
 .tools { display: flex; gap: 2rem; align-items: end; justify-content: space-between; margin-top: 2rem; }

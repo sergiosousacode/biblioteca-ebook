@@ -2,7 +2,7 @@
 import { lstatSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BookService } from '../services/book.service';
-import { BOOKS } from './books.mock';
+import { BOOKS, CATEGORIES } from './books.mock';
 
 const patterns = {
   cover: /^\/images\/covers\/[a-zA-Z0-9_-]+\.(?:svg|webp|avif|png|jpe?g)$/,
@@ -39,6 +39,22 @@ describe('Catalog assets', () => {
     const ids = BOOKS.map((book) => book.id.trim());
     expect(ids).not.toContain('');
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('uses unique category IDs and non-blank names', () => {
+    const ids = CATEGORIES.map(category => category.id.trim());
+    expect(ids).not.toContain('');
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const category of CATEGORIES) {
+      expect(category.name.trim(), category.id).not.toBe('');
+    }
+  });
+
+  it('assigns every book to an existing category', () => {
+    const ids = new Set(CATEGORIES.map(category => category.id));
+    for (const book of BOOKS) {
+      expect(ids.has(book.categoryId), book.id).toBe(true);
+    }
   });
 
   it.each(BOOKS)('checks the local cover for $id', (book) => {

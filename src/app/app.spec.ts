@@ -1,10 +1,12 @@
 import { Location } from '@angular/common';
 import { provideLocationMocks } from '@angular/common/testing';
-import { firstValueFrom, filter } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { NavigationEnd, provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { Title } from '@angular/platform-browser';
+import { filter, firstValueFrom } from 'rxjs';
+
+import { BookService } from './core/services/book.service';
 import { App } from './app';
 import { routes } from './app.routes';
 
@@ -108,7 +110,7 @@ describe('App', () => {
   it('loads the catalog directly with its title and all books', async () => {
     const harness = await RouterTestingHarness.create('/catalogo');
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Nossa biblioteca');
-    expect(harness.routeNativeElement?.querySelectorAll('#catalogo app-book-card')).toHaveLength(6);
+    expect(harness.routeNativeElement?.querySelectorAll('#catalogo app-book-card')).toHaveLength(TestBed.inject(BookService).books.length);
     expect(TestBed.inject(Title).getTitle()).toBe('Catálogo | Entrelinhas');
   });
 
@@ -150,6 +152,42 @@ describe('App', () => {
     await router.navigateByUrl('/ler/causos-do-sertao?origem=livro');
     await fixture.whenStable();
     expect(document.activeElement).toBe(brand);
+  });
+
+  it('preserves search focus when only the fragment changes', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/catalogo?origem=home');
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    const input = root.querySelector('input')!;
+    input.focus();
+    await router.navigateByUrl('/catalogo?origem=home#catalogo');
+    await fixture.whenStable();
+    expect(router.url).toBe('/catalogo?origem=home#catalogo');
+    expect(document.activeElement).toBe(input);
+    expect(root.querySelector('.skip-link')?.getAttribute('href')).toBe('/catalogo?origem=home#conteudo');
+  });
+
+  it('preserves native modified clicks on content links', async () => {
+    const fixture = TestBed.createComponent(App);
+    await TestBed.inject(Router).navigateByUrl('/catalogo');
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    const link = root.querySelector<HTMLAnchorElement>('.skip-link')!;
+    link.focus();
+    for (const modifier of ['ctrlKey', 'metaKey', 'shiftKey', 'altKey']) {
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true, [modifier]: true });
+      // Observe the directive before suppressing JSDOM's default navigation.
+      let intercepted = false;
+      root.addEventListener('click', click => {
+        intercepted = click.defaultPrevented;
+        click.preventDefault();
+      }, { once: true });
+      link.dispatchEvent(event);
+      expect(intercepted).toBe(false);
+      expect(document.activeElement).toBe(link);
+    }
   });
 
   it('leaves focus alone on back and forward navigations', async () => {
