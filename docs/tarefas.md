@@ -311,6 +311,39 @@ A transferência inicial estimada passou de 76,72 para 76,74 kB. A comparação 
 
 ---
 
+## Etapa 6.5 — SEO, identidade visual e footer
+
+**Etapa 6.5 encerrada.** Implementação e validação técnica concluídas na branch `feat/qualidade`. O responsável pelo projeto aprovou os 10 grupos de validação manual. Os apontamentos A13, A14 e A18 foram concluídos no escopo autorizado.
+
+- [x] **6.5.1 e 6.5.2 (A13)** — Centralizar títulos, descrições e metadados textuais Open Graph e Twitter com `TitleStrategy`, `Title`, `Meta` e `BookService`. As descrições identificam o caráter fictício do catálogo. A demonstração usa `noindex, follow` e livros inexistentes usam `noindex, nofollow`. O `robots.txt` permite ler as diretivas. O HTML de entrada também contém `noindex`.
+- [x] **6.5.3 (A14)** — Substituir o ícone padrão por livro branco sobre verde arredondado, em SVG e ICO. Conferidos o XML e a decodificação do ICO em 16, 32 e 48 px. Aplicado `theme-color` verde, com o header preservado.
+- [x] **6.5.4 (A18)** — Reutilizar o footer com identidade, navegação e categorias, em três colunas no desktop, identidade acima de duas colunas no tablet e uma coluna no celular. Incluídos ano dinâmico com TransferState, crédito à Ampla TecServ e link na mesma aba. Mantido Voltar ao início. Contrastes calculados sobre #315942 de 6,20:1 para texto secundário e 7,52:1 para marca, links e foco.
+- [x] **6.5.5** — Integrar as categorias do serviço a `/catalogo?categoria=...`. A URL determina o filtro, com retorno a Todas para valor desconhecido. Todas e a limpeza removem o parâmetro. A pesquisa permanece local. O footer direciona o foco ao conteúdo e os filtros locais preservam o foco.
+- [x] **6.5.6 e 6.5.7** — Executar `CI=true bash scripts/validate.sh` com build aprovado e 79 testes aprovados em 11 arquivos. Preservados os 72 anteriores, com seletores de navegação mais específicos. Sete novos testes cobrem metadados, livro inexistente, footer, categorias, histórico, pesquisa, foco e carregamento das capas. TypeScript aprovado com `noEmit`, `noUnusedLocals` e `noUnusedParameters` para aplicação e testes.
+
+Os 14 HTMLs pré-renderizados apresentaram títulos e descrições distintos, metadados esperados sem duplicação, um h1 e um footer por página. Conferidos os destinos internos, os três primeiros cards do catálogo com eager, os demais e os destaques com lazy, os 12 downloads, as seis aberturas em nova aba e `#view=FitH` exclusivo dos seis iframes. Os 15 arquivos públicos (20.003 bytes) foram comparados byte a byte com o build. Os seis PDFs e as seis capas permanecem inalterados. Ao ICO substituído somam-se o SVG e o robots.txt.
+
+| Bundle | Etapa 6.4 | Etapa 6.5 |
+| --- | ---: | ---: |
+| Inicial | 274,99 kB | 284,42 kB |
+| Transferência inicial estimada | 76,74 kB | 79,43 kB |
+| Home | 5,38 kB | 5,35 kB |
+| Catálogo | 7,70 kB | 8,04 kB |
+| Detalhes | 4,69 kB | 4,66 kB |
+| Leitor | 3,87 kB | 3,84 kB |
+
+O bundle inicial cresceu 9,43 kB. O footer e o SEO globais usam o BookService, cujos dados agora constam no JavaScript inicial. As quatro páginas continuam com carregamento sob demanda.
+
+- [x] Validar no navegador a hidratação, os metadados, os favicons, o layout com zoom, o teclado, os links, a recarga com categoria, o histórico e o console.
+
+**Pendências**
+
+- [ ] Após definir o domínio, preparar canonical e sitemap. Antes da indexação, revisar as diretivas por rota, publicar apenas imagens sociais aprovadas e reservar dados estruturados editoriais para obras reais verificadas.
+- [ ] A exclusão de PDFs da indexação depende do cabeçalho HTTP `X-Robots-Tag: noindex` na hospedagem, reservado à Etapa 6.6. A diretiva noindex não restringe o acesso aos arquivos.
+- [ ] Manter medições quantitativas de LCP, verificações complementares de desempenho, acessibilidade integral dos PDFs, pipeline remoto e teste com leitor de tela na Etapa 6.7.
+
+---
+
 # Futuro — Backend
 
 Não implementar nesta fase.

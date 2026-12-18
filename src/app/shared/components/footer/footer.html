@@ -1,1 +1,35 @@
-<footer><span class="footer-brand">entrelinhas.</span><p>Boas histórias merecem ser encontradas.</p><a appContentLink>Voltar ao início ↑</a></footer>
+<footer>
+  <div class="inner">
+    <div class="columns">
+      <div class="identity">
+        <div class="footer-brand"><span aria-hidden="true">▤</span> entrelinhas.</div>
+        <p>Uma biblioteca digital dedicada à poesia, à literatura e às histórias populares.</p>
+        <p class="motto">Boas histórias merecem ser encontradas.</p>
+      </div>
+      <nav aria-labelledby="footer-navigation">
+        <h2 id="footer-navigation">Navegação</h2>
+        <ul>
+          <li><a routerLink="/">Início</a></li>
+          <li><a routerLink="/catalogo" (click)="focusCatalog($event)">Catálogo</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-categories">
+        <h2 id="footer-categories">Categorias</h2>
+        <ul>
+          @for (category of categories; track category.id) {
+            <li>
+              <a routerLink="/catalogo" [queryParams]="{ categoria: category.id }"
+                [queryParamsHandling]="inCatalog() ? 'merge' : 'replace'"
+                (click)="focusCatalog($event)">{{ category.name }}</a>
+            </li>
+          }
+        </ul>
+      </nav>
+    </div>
+    <div class="credits">
+      <span>© {{ year() }} Entrelinhas.</span>
+      <a class="back-to-content" appContentLink>Voltar ao início <span aria-hidden="true">↑</span></a>
+      <span>Desenvolvimento por <a href="https://amplatecserv.com.br">Ampla TecServ</a></span>
+    </div>
+  </div>
+</footer>

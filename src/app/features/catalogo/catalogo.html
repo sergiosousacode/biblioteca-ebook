@@ -12,7 +12,7 @@
       <app-category-filter
         [categories]="categories"
         [selected]="category()"
-        (selectedChange)="category.set($event)" />
+        (selectedChange)="selectCategory($event)" />
     </div>
     <p class="result-count" role="status" aria-live="polite" aria-atomic="true">{{ books().length }} {{
       books().length === 1 ? 'livro encontrado' : 'livros encontrados'

@@ -30,18 +30,18 @@ describe('App', () => {
     await fixture.whenStable();
     expect(router.url).toBe('/catalogo');
     expect(element.querySelector('h1')?.textContent).toBe('Nossa biblioteca');
-    expect(element.querySelector('nav a')?.getAttribute('aria-current')).toBe('page');
+    expect(element.querySelector('header nav a')?.getAttribute('aria-current')).toBe('page');
     expect(element.querySelectorAll('footer')).toHaveLength(1);
-    expect(element.querySelector('footer a')?.getAttribute('href')).toBe('/catalogo#conteudo');
+    expect(element.querySelector('footer .back-to-content')?.getAttribute('href')).toBe('/catalogo#conteudo');
     expect(element.querySelector('#conteudo')).not.toBeNull();
 
     element.querySelector<HTMLAnchorElement>('.brand')!.click();
     await fixture.whenStable();
     expect(router.url).toBe('/');
     expect(element.querySelectorAll('#destaques app-book-card')).toHaveLength(3);
-    expect(element.querySelector('nav a')?.hasAttribute('aria-current')).toBe(false);
+    expect(element.querySelector('header nav a')?.hasAttribute('aria-current')).toBe(false);
 
-    element.querySelector<HTMLAnchorElement>('nav a')!.click();
+    element.querySelector<HTMLAnchorElement>('header nav a')!.click();
     await fixture.whenStable();
     expect(router.url).toBe('/catalogo');
   });
@@ -121,7 +121,7 @@ describe('App', () => {
     for (const url of ['/', '/catalogo?origem=home', '/livro/casa-das-mares', '/ler/casa-das-mares']) {
       await router.navigateByUrl(url);
       await fixture.whenStable();
-      for (const selector of ['.skip-link', 'footer a']) {
+      for (const selector of ['.skip-link', 'footer .back-to-content']) {
         const link = root.querySelector<HTMLAnchorElement>(selector)!;
         expect(link.getAttribute('href')).toBe(url + '#conteudo');
         link.focus();

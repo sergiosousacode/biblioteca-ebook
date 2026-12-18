@@ -1,6 +1,60 @@
 :host { display: block; }
-footer { max-width: 1136px; margin: auto; border-top: 1px solid var(--line); padding: 1.5rem 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: .75rem; color: var(--muted); }
-.footer-brand { font-size: 1.2rem; font-weight: 750; color: var(--ink); letter-spacing: -.06em; }
-footer a { text-decoration: none; }
-@media (max-width: 1200px) { footer { margin: 0 2rem; } }
-@media (max-width: 40em) { footer { margin: 0 1.25rem; flex-wrap: wrap; } }
+footer {
+  background: var(--green);
+  color: #dce7cc;
+  padding: 0 2rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+::selection { color: var(--ink); background: #dce7cc; }
+.inner { max-width: 1136px; margin: auto; }
+.columns {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 2rem;
+  padding: 3rem 0;
+}
+.footer-brand, h2, a, .motto { color: #f8f9f4; }
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  font-size: 1.55rem;
+  font-weight: 750;
+  letter-spacing: -.06em;
+}
+.footer-brand span {
+  background: #f8f9f4;
+  color: var(--green);
+  padding: 0 .4em;
+  border-radius: .35em;
+  font-size: .8em;
+  letter-spacing: normal;
+}
+p { margin: .8rem 0 0; max-width: 24rem; }
+.motto { font: italic 1.1rem/1.5 var(--serif); }
+h2 { font: bold 1.25rem/1.6 var(--serif); margin: 0 0 .5rem; }
+ul { margin: 0; padding: 0; list-style: none; }
+nav a, .back-to-content { display: inline-block; padding: .35rem 0; }
+a { text-underline-offset: .25em; }
+a:hover { text-decoration-thickness: .15em; }
+a:focus-visible { outline-color: #f8f9f4; }
+.credits {
+  border-top: 1px solid #ffffff45;
+  padding: 1.25rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: .875rem;
+}
+@media (max-width: 56.25em) {
+  .columns { grid-template-columns: 1fr 1fr; }
+  .identity { grid-column: 1 / -1; }
+}
+@media (max-width: 40em) {
+  footer { padding: 0 1.25rem; }
+  .columns { grid-template-columns: 1fr; padding: 2rem 0; gap: 1.5rem; }
+  .credits { flex-direction: column; align-items: flex-start; gap: .5rem; }
+}
