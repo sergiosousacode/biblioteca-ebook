@@ -99,3 +99,13 @@ npm test -- --watch=false
 
 Se algum comando falhar, identificar a causa
 e apresentar as correções necessárias.
+
+## 10. Comunicação nos relatórios de implementação
+
+- Limitar os relatórios a 60 linhas, salvo solicitação expressa do usuário.
+- Apresentar somente o resumo das alterações, os arquivos envolvidos, os testes, as métricas, as pendências e o estado do Git.
+- Utilizar tabelas compactas.
+- Não repetir requisitos, instruções ou diagnósticos anteriores.
+- Detalhar apenas falhas, riscos relevantes e decisões que exigem aprovação.
+- Manter as evidências técnicas na documentação do projeto.
+- Preservar todas as verificações técnicas, independentemente do tamanho do relatório.
