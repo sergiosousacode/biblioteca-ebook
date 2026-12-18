@@ -1,5 +1,8 @@
+import { Location } from '@angular/common';
+import { provideLocationMocks } from '@angular/common/testing';
+import { firstValueFrom, filter } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { NavigationEnd, provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { Title } from '@angular/platform-browser';
 import { App } from './app';
@@ -19,7 +22,7 @@ describe('App', () => {
 
     expect(element.querySelectorAll('footer')).toHaveLength(1);
     expect(element.querySelector('footer')?.textContent).toContain('Boas histórias merecem ser encontradas.');
-    expect(element.querySelector('.skip-link')?.getAttribute('href')).toBe('#conteudo');
+    expect(element.querySelector('.skip-link')?.getAttribute('href')).toBe('/#conteudo');
     expect(element.querySelector('#conteudo')).not.toBeNull();
     element.querySelector<HTMLAnchorElement>('.explore')!.click();
     await fixture.whenStable();
@@ -27,7 +30,7 @@ describe('App', () => {
     expect(element.querySelector('h1')?.textContent).toBe('Nossa biblioteca');
     expect(element.querySelector('nav a')?.getAttribute('aria-current')).toBe('page');
     expect(element.querySelectorAll('footer')).toHaveLength(1);
-    expect(element.querySelector('footer a')?.getAttribute('href')).toBe('#conteudo');
+    expect(element.querySelector('footer a')?.getAttribute('href')).toBe('/catalogo#conteudo');
     expect(element.querySelector('#conteudo')).not.toBeNull();
 
     element.querySelector<HTMLAnchorElement>('.brand')!.click();
@@ -47,7 +50,7 @@ describe('App', () => {
     await router.navigateByUrl('/catalogo');
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
-    element.querySelector<HTMLAnchorElement>('app-book-card h3 a')!.click();
+    element.querySelector<HTMLAnchorElement>('app-book-card h2 a')!.click();
     await fixture.whenStable();
     expect(router.url).toBe('/livro/versos-do-amanhecer');
     expect(element.querySelector('h1')?.textContent).toBe('Versos do amanhecer');
@@ -107,5 +110,66 @@ describe('App', () => {
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Nossa biblioteca');
     expect(harness.routeNativeElement?.querySelectorAll('#catalogo app-book-card')).toHaveLength(6);
     expect(TestBed.inject(Title).getTitle()).toBe('Catálogo | Entrelinhas');
+  });
+
+  it('keeps the route and query when either content link is activated', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    const root = fixture.nativeElement as HTMLElement;
+    for (const url of ['/', '/catalogo?origem=home', '/livro/casa-das-mares', '/ler/casa-das-mares']) {
+      await router.navigateByUrl(url);
+      await fixture.whenStable();
+      for (const selector of ['.skip-link', 'footer a']) {
+        const link = root.querySelector<HTMLAnchorElement>(selector)!;
+        expect(link.getAttribute('href')).toBe(url + '#conteudo');
+        link.focus();
+        link.click();
+        expect(document.activeElement).toBe(root.querySelector('main'));
+        expect(router.url).toBe(url);
+      }
+    }
+  });
+
+  it('focuses new pages and changed book IDs, preserving initial and query-only focus', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    const root = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    const brand = root.querySelector<HTMLElement>('.brand')!;
+    brand.focus();
+    await router.navigateByUrl('/');
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(brand);
+    for (const url of ['/catalogo', '/livro/casa-das-mares', '/livro/causos-do-sertao', '/ler/causos-do-sertao']) {
+      brand.focus();
+      await router.navigateByUrl(url);
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(root.querySelector('main'));
+    }
+    brand.focus();
+    await router.navigateByUrl('/ler/causos-do-sertao?origem=livro');
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(brand);
+  });
+
+  it('leaves focus alone on back and forward navigations', async () => {
+    TestBed.configureTestingModule({ providers: [provideLocationMocks()] });
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    const location = TestBed.inject(Location);
+    router.setUpLocationChangeListener();
+    await router.navigateByUrl('/');
+    await router.navigateByUrl('/catalogo');
+    await fixture.whenStable();
+    const brand = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.brand')!;
+    brand.focus();
+    for (const direction of ['back', 'forward'] as const) {
+      const done = firstValueFrom(router.events.pipe(filter(event => event instanceof NavigationEnd)));
+      location[direction]();
+      await done;
+      await fixture.whenStable();
+      expect(router.url).toBe(direction === 'back' ? '/' : '/catalogo');
+      expect(document.activeElement).toBe(brand);
+    }
   });
 });

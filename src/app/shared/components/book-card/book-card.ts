@@ -10,6 +10,7 @@ import { Book } from '../../../core/models/book';
   styleUrl: './book-card.scss',
 })
 export class BookCard {
+  readonly headingLevel = input<2 | 3>(3);
   readonly book = input.required<Book>();
   readonly categoryName = input.required<string>();
 }

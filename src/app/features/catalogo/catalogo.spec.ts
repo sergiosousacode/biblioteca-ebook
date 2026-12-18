@@ -34,4 +34,23 @@ describe('Catalogo', () => {
     expect(element.querySelectorAll('#catalogo app-book-card')).toHaveLength(6);
     expect(poetry.getAttribute('aria-pressed')).toBe('false');
   });
+
+  it('uses second-level headings and returns focus to search after clearing filters', async () => {
+    await TestBed.configureTestingModule({ imports: [Catalogo], providers: [provideRouter([])] }).compileComponents();
+    const fixture = TestBed.createComponent(Catalogo);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelectorAll('app-book-card h2 a')).toHaveLength(6);
+    const input = root.querySelector('input')!;
+    input.value = 'inexistente';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(root.querySelector('.empty h2')?.textContent).toBe('Nenhum livro encontrado');
+    const clear = root.querySelector<HTMLButtonElement>('.empty button')!;
+    clear.focus();
+    clear.click();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(input);
+    expect(input.value).toBe('');
+  });
 });

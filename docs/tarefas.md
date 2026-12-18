@@ -203,16 +203,34 @@ Inspeção manual no navegador — sem confirmação registrada:
 
 # Fase 6 — Qualidade
 
-- [ ] Revisar acessibilidade.
+- [x] Revisar acessibilidade.
 - [ ] Revisar responsividade.
 - [ ] Revisar carregamento das imagens.
 - [ ] Otimizar assets.
-- [ ] Executar testes.
-- [ ] Executar build de produção.
+- [x] Executar testes.
+- [x] Executar build de produção.
 
 Validação:
 
 ./scripts/validate.sh
+
+## Etapa 6.1 — Acessibilidade e navegação (18/12/2026)
+
+Implementação na branch `feat/qualidade`
+
+- A01 — Os links do cabeçalho e do rodapé preservam o caminho e a consulta. A ativação normal move o foco para `main#conteudo` sem criar uma entrada no histórico.
+- A02 — Após a renderização de uma nova rota ou troca de ID, a aplicação direciona o foco ao conteúdo. A primeira navegação, Voltar/Avançar e mudanças apenas de consulta ou fragmento não forçam esse foco. Limpar os filtros no estado vazio devolve o foco ao campo de pesquisa.
+- A03 — As bordas da pesquisa e dos filtros usam `#808b80`. O contraste calculado é de 3,35:1 contra o fundo da página e 3,55:1 contra branco.
+- A04 — O catálogo usa `h2` nos cards e no estado vazio. O mesmo `BookCard` mantém `h3` nos destaques da Home.
+
+Validação automatizada
+
+- `bash scripts/validate.sh` aprovado. Build de produção com 14 rotas pré-renderizadas e 29 testes aprovados em 8 arquivos.
+- Mantidos os 24 testes anteriores. Dois testes de navegação tiveram expectativas de destino ou seletor atualizadas para A01 e A04. Cinco novos casos cobrem links, foco entre páginas, histórico simulado, limpeza com hierarquia de títulos e contraste declarado no SCSS.
+- Inspeção com JSDOM dos 14 HTMLs pré-renderizados confirmou os 28 destinos de links e um único `main#conteudo` com `tabindex="-1"` por página.
+- `git diff --check` aprovado.
+
+**Etapa 6.1 encerrada.** O responsável pelo projeto verificou e aprovou os 14 itens do checklist de validação manual. Com essa aprovação e os 29 testes automatizados aprovados, a revisão de acessibilidade foi concluída. A Etapa 6.2 não foi iniciada.
 
 ---
 

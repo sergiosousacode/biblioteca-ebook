@@ -7,18 +7,18 @@
       </div>
       <p>Histórias para todos os seus momentos.</p>
     </div>
-    <div class="tools"><app-search-input [value]="query()" (valueChange)="query.set($event)" /><app-category-filter
+    <div class="tools"><app-search-input #search [value]="query()" (valueChange)="query.set($event)" /><app-category-filter
         [categories]="categories" [selected]="category()" (selectedChange)="category.set($event)" /></div>
     <p class="result-count" role="status" aria-live="polite" aria-atomic="true">{{ books().length }} {{ books().length
       === 1 ? 'livro encontrado' : 'livros encontrados' }}</p>
     <div class="book-grid">
-      @for (book of books(); track book.id) { <app-book-card [book]="book"
+      @for (book of books(); track book.id) { <app-book-card [headingLevel]="2" [book]="book"
         [categoryName]="categoryName(book.categoryId)" /> }
     </div>
     @if (books().length === 0) {
     <div class="empty">
-      <h3>Nenhum livro encontrado</h3>
-      <p>Tente outro título, autor ou categoria.</p><button type="button" (click)="clearFilters()">Limpar pesquisa e
+      <h2>Nenhum livro encontrado</h2>
+      <p>Tente outro título, autor ou categoria.</p><button type="button" (click)="clearFilters(); search.focus()">Limpar pesquisa e
         filtros</button>
     </div>
     }
