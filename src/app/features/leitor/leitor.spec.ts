@@ -30,7 +30,14 @@ describe('Leitor', () => {
   it.each(BOOKS)('keeps independent PDF actions for $id', async book => {
     const harness = await RouterTestingHarness.create('/livro/' + book.id);
     const name = book.id + '.pdf';
-    const path = '/ebooks/' + name;
+    const path = book.pdfUrl;
+    if (path === null) {
+      expect(harness.routeNativeElement!.querySelector('.download')).toBeNull();
+      await harness.navigateByUrl('/ler/' + book.id, Leitor);
+      expect(harness.routeNativeElement!.querySelector('iframe, .open-pdf, .download')).toBeNull();
+      expect(harness.routeNativeElement!.querySelector('.unavailable')).not.toBeNull();
+      return;
+    }
     const details = harness.routeNativeElement!.querySelector<HTMLAnchorElement>('.download')!;
     expect(details.getAttribute('href')).toBe(path);
     expect(details.download).toBe(name);

@@ -26,6 +26,8 @@ describe('BookCard', () => {
     expect(cover.getAttribute('src')).toBe(book.coverUrl);
     expect(cover.alt).toBe('Capa de ' + book.title);
     expect(element.querySelector('h3 a')?.getAttribute('href')).toBe('/livro/livro-teste');
+    expect(cover.getAttribute('width')).toBe('360');
+    expect(cover.getAttribute('height')).toBe('460');
     expect(cover.getAttribute('loading')).toBe('lazy');
 
     fixture.componentRef.setInput('book', { ...book, id: 'outro-livro', title: 'Outra história', coverUrl: '/images/covers/mares.svg' });
@@ -36,5 +38,25 @@ describe('BookCard', () => {
     expect(cover.alt).toBe('Capa de Outra história');
     expect(element.querySelector('h3 a')?.getAttribute('href')).toBe('/livro/outro-livro');
     expect(cover.getAttribute('src')).toBe('/images/covers/mares.svg');
+  });
+
+  it('switches from lazy to eager and back without changing the cover', async () => {
+    TestBed.configureTestingModule({ imports: [BookCard], providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(BookCard);
+    fixture.componentRef.setInput('book', book);
+    fixture.componentRef.setInput('categoryName', 'Poesia');
+    await fixture.whenStable();
+    const cover = (fixture.nativeElement as HTMLElement).querySelector('img')!;
+    expect(cover.getAttribute('loading')).toBe('lazy');
+
+    for (const loading of ['eager', 'lazy']) {
+      fixture.componentRef.setInput('imageLoading', loading);
+      await fixture.whenStable();
+      expect(cover.getAttribute('loading')).toBe(loading);
+      expect(cover.getAttribute('src')).toBe(book.coverUrl);
+      expect(cover.alt).toBe('Capa de ' + book.title);
+      expect(cover.getAttribute('width')).toBe('360');
+      expect(cover.getAttribute('height')).toBe('460');
+    }
   });
 });

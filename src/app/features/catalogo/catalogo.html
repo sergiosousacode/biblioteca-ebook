@@ -12,8 +12,13 @@
     <p class="result-count" role="status" aria-live="polite" aria-atomic="true">{{ books().length }} {{ books().length
       === 1 ? 'livro encontrado' : 'livros encontrados' }}</p>
     <div class="book-grid">
-      @for (book of books(); track book.id) { <app-book-card [headingLevel]="2" [book]="book"
-        [categoryName]="categoryName(book.categoryId)" /> }
+      @for (book of books(); track book.id) {
+        <app-book-card
+          [headingLevel]="2"
+          [book]="book"
+          [categoryName]="categoryName(book.categoryId)"
+          [imageLoading]="$index < eagerCoverLimit ? 'eager' : 'lazy'" />
+      }
     </div>
     @if (books().length === 0) {
     <div class="empty">

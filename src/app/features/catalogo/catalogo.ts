@@ -13,6 +13,7 @@ import { CategoryFilter } from '../../shared/components/category-filter/category
 })
 export class Catalogo {
   private readonly bookService = inject(BookService);
+  protected readonly eagerCoverLimit = 3;
   protected readonly categories = this.bookService.categories;
   protected readonly query = signal('');
   protected readonly category = signal('');

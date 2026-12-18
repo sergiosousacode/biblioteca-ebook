@@ -1,5 +1,5 @@
 <article>
-  <div class="cover"><img [src]="book().coverUrl" [alt]="'Capa de ' + book().title" width="360" height="460" loading="lazy"></div>
+  <div class="cover"><img [attr.loading]="imageLoading()" [src]="book().coverUrl" [alt]="'Capa de ' + book().title" width="360" height="460"></div>
   <p class="category">{{ categoryName() }}</p>
   @if (headingLevel() === 2) {
     <h2><a [routerLink]="['/livro', book().id]">{{ book().title }}</a></h2>

@@ -205,7 +205,7 @@ Inspeção manual no navegador — sem confirmação registrada:
 
 - [x] Revisar acessibilidade.
 - [x] Revisar responsividade.
-- [ ] Revisar carregamento das imagens.
+- [x] Revisar carregamento das imagens.
 - [ ] Otimizar assets.
 - [x] Executar testes.
 - [x] Executar build de produção.
@@ -254,6 +254,34 @@ Durante a validação manual, o responsável relatou uma área escura à direita
 - Verificadas com JSDOM as 14 rotas pré-renderizadas (Home, Catálogo, seis páginas de detalhes e seis leitores). O fragmento aparece apenas nos seis iframes. Foram conferidos os 12 links de download e os seis links de abertura em nova aba.
 - Integridade dos seis PDFs confirmada por comparação byte a byte dos arquivos do build com os originais.
 - A aprovação geral não detalhou testes em smartphones e tablets físicos, incluindo Chrome no Android, Safari no iPhone e rotação entre retrato e paisagem nesses dispositivos. Essas verificações não têm confirmação individual.
+
+## Etapa 6.3 — Assets e desempenho (18/12/2026)
+
+- **6.3.1 (A08)** — `books-assets.spec.ts` percorre o catálogo, confere IDs únicos, diretórios permitidos, arquivos regulares não vazios e rejeita links simbólicos. Valida XML e dimensões somente para SVG. Aceita também WebP, AVIF, JPEG e PNG. Para PDFs, permite `null` e verifica os marcadores básicos dos arquivos informados. O acesso ao sistema de arquivos fica restrito aos testes.
+- **6.3.2 (A06)** — Testados os atributos de dimensão, texto alternativo e carregamento das imagens da Home, dos cards e dos detalhes. O teste de ações do leitor usa a URL do catálogo e trata livros sem PDF. Mantidos os SVGs e a estratégia de carregamento existente.
+- **6.3.3 (A09)** — Criado o [guia de preparação e publicação de PDFs acessíveis](acessibilidade-pdfs.md). A leitura assistiva e a conformidade dos demonstrativos não foram certificadas.
+- **6.3.4** — `CI=true bash scripts/validate.sh` e `npm test -- --watch=false` aprovados localmente. Os 36 casos anteriores e 17 novos passaram em 9 arquivos. Build de produção com 274,99 kB iniciais e 76,72 kB de transferência estimada. `git diff --check` aprovado.
+
+Antes do ajuste complementar A06, a inspeção dos 14 HTMLs pré-renderizados confirmou 17 imagens com dimensões e atributo alternativo, 9 com carregamento adiado e `#view=FitH` exclusivo dos 6 iframes. As 6 capas, os 6 PDFs e o favicon (31.842 bytes no total) foram referenciados e conferidos byte a byte entre `public/` e o build.
+
+A revisão avaliou os atributos HTML. Não foram medidos tempos de carregamento em navegador real nem executado um pipeline remoto. A otimização dos arquivos permanece aberta para avaliação com medições, sem conversão ou recompressão nesta etapa.
+
+### A06 — Carregamento seletivo das capas após aviso NG0913
+
+O responsável observou o aviso NG0913 para `mares.svg`. O `BookCard` passou a aceitar o input tipado `imageLoading`, com `lazy` por padrão. No catálogo, `eagerCoverLimit` define o limite de três capas com `eager`. A posição na lista renderizada determina o atributo, inclusive após pesquisa, filtro e limpeza.
+
+- `CI=true bash scripts/validate.sh` aprovado localmente. Passaram 58 testes automatizados em 9 arquivos, incluindo os 53 anteriores e cinco novos sobre a troca de estratégia no card, os destaques da Home e a ordenação das prioridades no catálogo inicial, pesquisado e filtrado.
+- O bundle inicial permaneceu em 274,99 kB (76,72 kB de transferência estimada). O bundle do catálogo passou de 7,73 para 7,82 kB (de 2,48 para 2,52 kB de transferência estimada).
+- As 14 rotas pré-renderizadas foram preservadas. A inspeção com JSDOM confirmou três capas `eager` no catálogo, incluindo `mares.svg`, e três `lazy`. Na Home, as duas ilustrações mantiveram o carregamento padrão e os três destaques mantiveram `lazy`. As seis capas dos detalhes mantiveram o carregamento padrão. Conferidos os títulos dos cards, dimensões e textos alternativos das 17 imagens.
+- A comparação byte a byte entre os originais e o build confirmou a integridade dos 13 assets públicos (31.842 bytes). O fragmento `#view=FitH` permanece exclusivo dos seis iframes. `git diff --check` aprovado.
+
+**Validação complementar aprovada nas condições testadas.** O responsável confirmou no DevTools o carregamento seletivo das capas do catálogo, com `eager` nos três primeiros cards e `lazy` nos demais.
+
+- Durante uma inspeção com rolagem vertical de 808 px, o DevTools exibiu o aviso NG0913 para `jardim.svg`.
+- Em novo teste no topo da página, o aviso não apareceu. O console não apresentou erros críticos.
+- A causa do aviso não foi determinada. O responsável decidiu manter a implementação atual.
+
+**Pendências da validação final.** Medir quantitativamente o LCP e concluir as verificações complementares ainda não realizadas. Os resultados observados não comprovam a eliminação do aviso em todos os cenários nem uma melhoria do LCP.
 
 ---
 

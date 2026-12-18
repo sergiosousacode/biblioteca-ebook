@@ -70,4 +70,17 @@ describe('Livro', () => {
     expect(harness.routeNativeElement?.querySelector('.back-link')?.getAttribute('href')).toBe('/catalogo');
     expect(harness.routeNativeElement?.querySelector('img')).toBeNull();
   });
+
+  it('reserves space for each detail cover without lazy loading', async () => {
+    const harness = await RouterTestingHarness.create();
+    for (const book of TestBed.inject(BookService).books) {
+      await harness.navigateByUrl('/livro/' + book.id, Livro);
+      const cover = harness.routeNativeElement!.querySelector<HTMLImageElement>('img.cover')!;
+      expect(cover.getAttribute('src')).toBe(book.coverUrl);
+      expect(cover.alt).toBe('Capa de ' + book.title);
+      expect(cover.getAttribute('width')).toBe('360');
+      expect(cover.getAttribute('height')).toBe('460');
+      expect(cover.getAttribute('loading')).not.toBe('lazy');
+    }
+  });
 });
