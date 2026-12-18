@@ -16,6 +16,7 @@ export class Livro {
   private readonly params = toSignal(this.route.paramMap, { initialValue: this.route.snapshot.paramMap });
 
   protected readonly book = computed(() => this.bookService.getBookById(this.params().get('id') ?? ''));
+  protected readonly pdfUrl = computed(() => this.bookService.getPdfUrl(this.book()));
   protected readonly categoryName = computed(() =>
     this.bookService.categories.find(category => category.id === this.book()?.categoryId)?.name ?? '',
   );

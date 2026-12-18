@@ -12,11 +12,18 @@
         <h2 id="synopsis-title">Sinopse</h2>
         <p class="synopsis">{{ selectedBook.synopsis }}</p>
       </section>
-      <div class="actions">
-        <button type="button" disabled aria-describedby="pdf-availability">Ler</button>
-        <button class="secondary" type="button" disabled aria-describedby="pdf-availability">Baixar PDF</button>
-      </div>
-      <p id="pdf-availability" class="availability">Leitura e download ainda não estão disponíveis.</p>
+      @if (pdfUrl(); as url) {
+        <div class="actions">
+          <a class="read-link" [routerLink]="['/ler', selectedBook.id]">Ler</a>
+          <a class="secondary download" [href]="url" [download]="selectedBook.id + '.pdf'">Baixar PDF</a>
+        </div>
+      } @else {
+        <div class="actions">
+          <button type="button" disabled aria-describedby="pdf-availability">Ler</button>
+          <button class="secondary" type="button" disabled aria-describedby="pdf-availability">Baixar PDF</button>
+        </div>
+        <p id="pdf-availability" class="availability">PDF indisponível para leitura e download.</p>
+      }
     </div>
   </article>
   } @else {
