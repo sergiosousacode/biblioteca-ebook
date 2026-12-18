@@ -22,6 +22,6 @@ export class Leitor {
   protected readonly viewerUrl = computed(() => {
     const url = this.pdfUrl();
     // Only local /ebooks/*.pdf paths validated by BookService may be embedded.
-    return url ? this.sanitizer.bypassSecurityTrustResourceUrl(url) : null;
+    return url ? this.sanitizer.bypassSecurityTrustResourceUrl(`${url}#view=FitH`) : null;
   });
 }

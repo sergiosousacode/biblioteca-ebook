@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
+import { BOOKS } from '../../core/data/books.mock';
 import { BookService } from '../../core/services/book.service';
 import { Leitor } from './leitor';
 
@@ -15,7 +16,7 @@ describe('Leitor', () => {
     const element = harness.routeNativeElement!;
     const iframe = element.querySelector('iframe')!;
     expect(element.querySelector('h1')?.textContent).toBe('Versos do amanhecer');
-    expect(iframe.getAttribute('src')).toBe('/ebooks/versos-do-amanhecer.pdf');
+    expect(iframe.getAttribute('src')).toBe('/ebooks/versos-do-amanhecer.pdf#view=FitH');
     expect(iframe.title).toBe('Leitura de Versos do amanhecer');
     expect(element.querySelector('.download')?.getAttribute('href')).toBe('/ebooks/versos-do-amanhecer.pdf');
     expect(element.querySelector('.download')?.getAttribute('download')).toBe('versos-do-amanhecer.pdf');
@@ -26,19 +27,44 @@ describe('Leitor', () => {
     expect(element.querySelector('.hint')?.textContent).toContain('Se o PDF não aparecer');
   });
 
+  it.each(BOOKS)('keeps independent PDF actions for $id', async book => {
+    const harness = await RouterTestingHarness.create('/livro/' + book.id);
+    const name = book.id + '.pdf';
+    const path = '/ebooks/' + name;
+    const details = harness.routeNativeElement!.querySelector<HTMLAnchorElement>('.download')!;
+    expect(details.getAttribute('href')).toBe(path);
+    expect(details.download).toBe(name);
+
+    await harness.navigateByUrl('/ler/' + book.id, Leitor);
+    const reader = harness.routeNativeElement!;
+    const frame = reader.querySelector('iframe')!;
+    const open = reader.querySelector<HTMLAnchorElement>('.open-pdf')!;
+    const download = reader.querySelector<HTMLAnchorElement>('.download')!;
+    expect(frame.getAttribute('src')).toBe(path + '#view=FitH');
+    expect(open.getAttribute('href')).toBe(path);
+    expect(open.target).toBe('_blank');
+    expect(open.relList.contains('noopener')).toBe(true);
+    expect(download.getAttribute('href')).toBe(path);
+    expect(download.download).toBe(name);
+    expect(reader.querySelector('.hint')?.textContent).toContain('Se o PDF não aparecer');
+    for (const action of [open, download]) {
+      expect(action.compareDocumentPosition(frame) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+  });
+
   it('replaces the PDF when the ID changes and clears it for an invalid ID', async () => {
     const harness = await RouterTestingHarness.create();
     const first = await harness.navigateByUrl('/ler/versos-do-amanhecer', Leitor);
     const second = await harness.navigateByUrl('/ler/casa-das-mares', Leitor);
     expect(second).toBe(first);
-    expect(harness.routeNativeElement?.querySelector('iframe')?.getAttribute('src')).toBe('/ebooks/casa-das-mares.pdf');
+    expect(harness.routeNativeElement?.querySelector('iframe')?.getAttribute('src')).toBe('/ebooks/casa-das-mares.pdf#view=FitH');
     expect(harness.routeNativeElement?.querySelector('.download')?.getAttribute('download')).toBe('casa-das-mares.pdf');
     await harness.navigateByUrl('/ler/inexistente', Leitor);
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Livro não encontrado');
     expect(harness.routeNativeElement?.querySelector('iframe')).toBeNull();
     expect(harness.routeNativeElement?.querySelector('.download')).toBeNull();
     await harness.navigateByUrl('/ler/causos-do-sertao', Leitor);
-    expect(harness.routeNativeElement?.querySelector('iframe')?.getAttribute('src')).toBe('/ebooks/causos-do-sertao.pdf');
+    expect(harness.routeNativeElement?.querySelector('iframe')?.getAttribute('src')).toBe('/ebooks/causos-do-sertao.pdf#view=FitH');
   });
 
   it('handles direct access to an invalid ID', async () => {
@@ -48,7 +74,7 @@ describe('Leitor', () => {
     expect(harness.routeNativeElement?.querySelector('iframe')).toBeNull();
   });
 
-  it.each([null, 'https://example.com/book.pdf'])('shows an unavailable state for PDF URL %s', async pdfUrl => {
+  it.each([null, 'https://example.com/book.pdf', '/ebooks/casa-das-mares.pdf#view=FitH'])('shows an unavailable state for PDF URL %s', async pdfUrl => {
     const service = TestBed.inject(BookService);
     const book = service.books[0]!;
     vi.spyOn(service, 'getBookById').mockReturnValue({ ...book, pdfUrl });

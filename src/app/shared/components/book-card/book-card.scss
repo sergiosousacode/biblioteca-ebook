@@ -1,4 +1,4 @@
-:host { min-width: 0; }
+:host { min-width: 0; overflow-wrap: anywhere; }
 .cover { border-radius: 12px; overflow: hidden; background: #eae6de; }
 img { display: block; width: 100%; height: auto; aspect-ratio: 360 / 460; object-fit: cover; transition: transform .25s ease; }
 article:hover img { transform: scale(1.025); }

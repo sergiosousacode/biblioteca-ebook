@@ -204,7 +204,7 @@ Inspeção manual no navegador — sem confirmação registrada:
 # Fase 6 — Qualidade
 
 - [x] Revisar acessibilidade.
-- [ ] Revisar responsividade.
+- [x] Revisar responsividade.
 - [ ] Revisar carregamento das imagens.
 - [ ] Otimizar assets.
 - [x] Executar testes.
@@ -230,7 +230,30 @@ Validação automatizada
 - Inspeção com JSDOM dos 14 HTMLs pré-renderizados confirmou os 28 destinos de links e um único `main#conteudo` com `tabindex="-1"` por página.
 - `git diff --check` aprovado.
 
-**Etapa 6.1 encerrada.** O responsável pelo projeto verificou e aprovou os 14 itens do checklist de validação manual. Com essa aprovação e os 29 testes automatizados aprovados, a revisão de acessibilidade foi concluída. A Etapa 6.2 não foi iniciada.
+**Etapa 6.1 encerrada.** O responsável pelo projeto verificou e aprovou os 14 itens do checklist de validação manual. Com essa aprovação e os 29 testes automatizados aprovados, a revisão de acessibilidade foi concluída.
+
+## Etapa 6.2 — Responsividade e experiência de leitura (18/12/2026)
+
+**Etapa 6.2 encerrada.** O responsável pelo projeto aprovou a validação manual da etapa. A revisão de responsividade foi concluída na branch `feat/qualidade`.
+
+- A05 — Revisados os estilos de Home, Catálogo, Detalhes e Leitor. Calculadas as larguras dos cards pelas regras de CSS para 320, 360, 390, 768, 1024, 1366 e 1920 px, com fontes-base de 16 e 32 px. Também avaliados 568 × 320, 800 × 360 e 844 × 390 em paisagem. Esses cálculos não medem rolagem real.
+- Ajustados os pontos de quebra da Home, do catálogo e do rodapé em função do tamanho de fonte padrão. Ajustadas as quebras de texto, a pesquisa, o cabeçalho e o espaço para a legenda das capas na Home. Mantidos os estilos de Detalhes. A altura mínima do iframe foi limitada a 85vh para telas baixas.
+- A07 — Mantidos os seis PDFs e os controles existentes fora do iframe. Adicionados seis testes, um por livro, para os destinos e nomes de download nos detalhes e no leitor, a abertura em nova aba e as alternativas anteriores ao iframe.
+- Conferidos os HTMLs gerados dos seis livros e leitores, incluindo referências e dimensões declaradas das capas. Em servidor Express local temporário, os seis PDFs do build retornaram HTTP 200 com `application/pdf` e bytes idênticos aos originais. Requisições dos primeiros 32 bytes retornaram HTTP 206 com conteúdo conferido.
+
+### A07 — Ajuste de largura do PDF (18/12/2026)
+
+Durante a validação manual, o responsável relatou uma área escura à direita do PDF em telas menores. O leitor agora acrescenta `#view=FitH` somente ao endereço do iframe, após a validação do caminho pelo `BookService`. O ajuste preserva o CSS, os PDFs e os links de download e abertura em nova aba.
+
+- Durante a emulação de dispositivos pelo DevTools, Chrome e Edge exibiram o PDF de forma inadequada. Nos dois navegadores, o visualizador funcionou corretamente ao redimensionar as janelas manualmente. A causa da diferença observada na emulação não foi comprovada.
+- O responsável aprovou o ajuste visual. Foi decidido manter `#view=FitH` exclusivamente no iframe.
+
+### Validação final da Etapa 6.2
+
+- `bash scripts/validate.sh` aprovado com 36 testes automatizados em 8 arquivos. Os testes cobrem o endereço do iframe e a rejeição de caminhos de origem com fragmento prévio.
+- Verificadas com JSDOM as 14 rotas pré-renderizadas (Home, Catálogo, seis páginas de detalhes e seis leitores). O fragmento aparece apenas nos seis iframes. Foram conferidos os 12 links de download e os seis links de abertura em nova aba.
+- Integridade dos seis PDFs confirmada por comparação byte a byte dos arquivos do build com os originais.
+- A aprovação geral não detalhou testes em smartphones e tablets físicos, incluindo Chrome no Android, Safari no iPhone e rotação entre retrato e paisagem nesses dispositivos. Essas verificações não têm confirmação individual.
 
 ---
 
