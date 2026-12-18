@@ -154,12 +154,50 @@ Validação manual e aprovação do usuário:
 
 # Fase 5 — Leitor
 
-- [ ] Criar página de leitura.
-- [ ] Implementar visualização do PDF.
-- [ ] Implementar download.
-- [ ] Criar navegação de retorno.
+- [x] Criar página de leitura.
+- [x] Implementar visualização do PDF.
+- [x] Implementar download.
+- [x] Criar navegação de retorno.
 - [ ] Testar em desktop.
 - [ ] Testar em smartphone.
+
+Implementação e auditoria por item (24/09/2026):
+
+Fase 5 encerrada por aceite do usuário. As funcionalidades foram implementadas e validadas automaticamente. O aceite de encerramento não incluiu confirmação específica da execução dos testes manuais em desktop e smartphone; esses itens permanecem desmarcados para preservar o registro das verificações efetivamente comprovadas.
+
+| Item | Implementação e evidência |
+| --- | --- |
+| Página de leitura | Componente standalone em `src/app/features/leitor/`, com lazy loading em `/ler/:id`. Reutiliza `Book`, `BookService.getBookById`, header e footer. Testes cobrem acesso direto, troca de ID, ID inexistente e livro sem PDF. A pré-renderização inclui os seis leitores, com fallback SSR para outros IDs. |
+| Visualização do PDF | `leitor.html` incorpora o arquivo local em iframe com título acessível. `BookService.getPdfUrl` aceita apenas caminhos `/ebooks/nome.pdf`, usados pelo leitor antes de autorizar a URL de recurso no Angular. Links para abrir em nova aba ou baixar permanecem visíveis caso o navegador não exiba o PDF incorporado. Testes verificam URL do iframe, título, atualização ao trocar de livro e ausência de iframe em estados inválidos. A renderização visual das páginas ainda exige navegador. |
+| Download | Links com `href` local e atributo `download` estão disponíveis nos detalhes e no leitor. Testes verificam destino e nome do arquivo. Os seis arquivos foram servidos por HTTP com `application/pdf`, bytes idênticos aos originais e suporte a requisição parcial. O comportamento de salvar/abrir no dispositivo permanece para inspeção manual. |
+| Navegação de retorno | Leitor oferece retorno aos detalhes do livro e ao catálogo; ID inválido oferece retorno ao catálogo. Testes de integração exercitam Detalhes → Leitor → Detalhes, Leitor → Catálogo e retorno do estado inválido. |
+| Testar em desktop | Pendente: não foi executada inspeção manual do leitor em navegador desktop. Testes de DOM/HTTP não substituem o visualizador nativo de PDF. |
+| Testar em smartphone | Pendente: conferir em navegador de smartphone, incluindo alternativa de abrir o PDF em nova aba quando a incorporação não for suportada. |
+
+Arquivos e escopo:
+
+- Adicionados seis PDFs locais de teste em `public/ebooks/`, um por livro, com duas páginas cada, conteúdo original demonstrativo e indicação de obra/autoria fictícias.
+- `core/data/books.mock.ts` aponta os respectivos `pdfUrl` para esses arquivos. `Book` e `BookService` mantêm seus nomes; `pdfUrl` continua aceitando `null` para representar indisponibilidade.
+- Os links "Ler" e "Baixar PDF" dos detalhes agora estão ativos para arquivos locais válidos. Para livro sem PDF válido, permanecem desabilitados com explicação.
+- Os registros das Fases 3 e 4 sobre PDFs nulos e botões desabilitados descrevem o estado anterior; esta fase habilitou essas ações.
+- Nenhuma implementação de backend, armazenamento em nuvem ou área administrativa foi adicionada.
+
+Validação automatizada:
+
+- `./scripts/validate.sh`: aprovado.
+- `npm run build`: sem erros, 14 rotas pré-renderizadas e bundle lazy do leitor.
+- `npm test -- --watch=false`: 24 testes aprovados em 7 arquivos.
+- Conferência estrutural dos seis PDFs: cabeçalho/final, referências de objetos, offsets e tamanhos dos streams consistentes; cada arquivo contém duas páginas.
+- Servidor local do build: seis PDFs com HTTP 200 e `application/pdf`, bytes conferidos com os originais; requisição parcial com HTTP 206. Acesso direto a `/ler/versos-do-amanhecer` e `/ler/inexistente` retornou o conteúdo esperado, sem iframe para ID inexistente.
+- O primeiro teste HTTP de rotas recebeu 400 por restrição de host do SSR. A repetição passou com `NG_ALLOWED_HOSTS=127.0.0.1` apenas no processo temporário de teste; nenhuma configuração de produção foi alterada.
+- `git diff --check`: aprovado.
+
+Inspeção manual no navegador — sem confirmação registrada:
+
+- Desktop e smartphone: conferir layout sem rolagem horizontal indevida, visualização das duas páginas, rolagem/zoom do PDF e alternativa "Abrir PDF em nova aba".
+- Baixar o PDF tanto pelos detalhes quanto pelo leitor e abrir o arquivo salvo, conferindo conteúdo e nome.
+- Conferir acesso direto/recarga de `/ler/versos-do-amanhecer` e `/ler/inexistente`, navegação de retorno, teclado/foco e console/Network.
+- O usuário autorizou o encerramento da Fase 5. As verificações acima não foram declaradas executadas; o aceite não foi convertido em evidência de teste manual.
 
 ---
 

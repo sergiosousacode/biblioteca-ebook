@@ -9,6 +9,16 @@ describe('BookService', () => {
     expect(service.getBookById('')).toBeUndefined();
   });
 
+  it('accepts only local ebook PDF paths for embedding and download', () => {
+    const book = service.books[0]!;
+    expect(service.getPdfUrl(book)).toBe('/ebooks/versos-do-amanhecer.pdf');
+    expect(service.getPdfUrl(undefined)).toBeNull();
+    for (const pdfUrl of [null, '', 'https://example.com/book.pdf', '//example.com/book.pdf',
+      '/ebooks/../private.pdf', '/ebooks/%2e%2e/private.pdf', 'javascript:alert(1)', '/ebooks/file.html']) {
+      expect(service.getPdfUrl({ ...book, pdfUrl })).toBeNull();
+    }
+  });
+
   it('returns the whole catalog without filters', () => {
     expect(service.filterBooks('', '')).toHaveLength(6);
   });

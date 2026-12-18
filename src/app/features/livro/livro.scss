@@ -83,7 +83,9 @@ h2 {
   margin-top: 2rem;
 }
 
+.actions a,
 button {
+  text-decoration: none;
   border: 1px solid var(--green);
   border-radius: 6px;
   padding: .85rem 1.5rem;

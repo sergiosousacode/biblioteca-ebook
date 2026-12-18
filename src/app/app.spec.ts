@@ -69,6 +69,33 @@ describe('App', () => {
     expect(router.url).toBe('/catalogo');
   });
 
+  it('navigates from details to reading and returns to details or catalog', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/livro/versos-do-amanhecer');
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    element.querySelector<HTMLAnchorElement>('.read-link')!.click();
+    await fixture.whenStable();
+    expect(router.url).toBe('/ler/versos-do-amanhecer');
+    expect(element.querySelector('iframe')).not.toBeNull();
+    expect(element.querySelectorAll('footer')).toHaveLength(1);
+    element.querySelector<HTMLAnchorElement>('.back-link')!.click();
+    await fixture.whenStable();
+    expect(router.url).toBe('/livro/versos-do-amanhecer');
+    element.querySelector<HTMLAnchorElement>('.read-link')!.click();
+    await fixture.whenStable();
+    element.querySelector<HTMLAnchorElement>('.return-links a[href="/catalogo"]')!.click();
+    await fixture.whenStable();
+    expect(router.url).toBe('/catalogo');
+
+    await router.navigateByUrl('/ler/inexistente');
+    await fixture.whenStable();
+    element.querySelector<HTMLAnchorElement>('.back-link')!.click();
+    await fixture.whenStable();
+    expect(router.url).toBe('/catalogo');
+  });
+
   it('loads the home page at the root route', async () => {
     const harness = await RouterTestingHarness.create('/');
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain('novos horizontes.');

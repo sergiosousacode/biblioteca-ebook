@@ -1,0 +1,29 @@
+<main id="conteudo" tabindex="-1">
+  @if (book(); as selectedBook) {
+    <nav class="return-links" aria-label="Retornar à biblioteca">
+      <a class="back-link" [routerLink]="['/livro', selectedBook.id]">← Voltar aos detalhes</a>
+      <a routerLink="/catalogo">Ver catálogo</a>
+    </nav>
+    <h1>{{ selectedBook.title }}</h1>
+    <p class="author">{{ selectedBook.author }}</p>
+    @if (pdfUrl(); as url) {
+      <div class="actions">
+        <a class="download" [href]="url" [download]="selectedBook.id + '.pdf'">Baixar PDF</a>
+        <a class="open-pdf" [href]="url" target="_blank" rel="noopener">Abrir PDF em nova aba</a>
+      </div>
+      <p class="hint">Se o PDF não aparecer abaixo, abra em nova aba ou baixe o arquivo para ler.</p>
+      <iframe class="pdf-viewer" [src]="viewerUrl()" [title]="'Leitura de ' + selectedBook.title"></iframe>
+    } @else {
+      <section class="unavailable" aria-labelledby="unavailable-title">
+        <h2 id="unavailable-title">PDF indisponível</h2>
+        <p>Este livro ainda não possui um arquivo disponível para leitura ou download.</p>
+      </section>
+    }
+  } @else {
+    <a class="back-link" routerLink="/catalogo">← Voltar ao catálogo</a>
+    <section class="not-found" aria-labelledby="not-found-title">
+      <h1 id="not-found-title">Livro não encontrado</h1>
+      <p>Não encontramos este livro. Explore o catálogo para escolher outra leitura.</p>
+    </section>
+  }
+</main>
